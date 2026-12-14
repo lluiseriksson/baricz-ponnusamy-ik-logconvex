@@ -87,9 +87,10 @@ def test_stage3_large_u_rational():
 
 def test_stage4_small_u_quad_ibp():
     j01, j1_j01, c1, _ = vzf.enclose_bessel_constants()
-    boxes, min_margin = vzf.verify_small_u_quad_ibp(j01, j1_j01, c1)
+    boxes, min_margin, min_rel = vzf.verify_small_u_quad_ibp(j01, j1_j01, c1)
     assert boxes > 0
     assert min_margin > 0
+    assert min_rel > 0
 
 
 def test_stage5_and_6_full_1d_2d():

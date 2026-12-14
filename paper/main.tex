@@ -48,32 +48,36 @@ diagnose the exact algebraic slip in their proof (omission of the factor $2$ in
 $(u P_\nu)'' = u P_\nu'' + 2 P_\nu'$) and establish the sharp weighted repair:
 for every fixed $\nu \ge 1/2$, the inequality
 $(\frac{1}{2} + c) P_{\nu-1}(u) + (\frac{1}{2} - c) P_{\nu+1}(u) \ge P_\nu(u)$
-holds for all $u > 0$ if and only if $c \ge 1/(4\nu)$, in which case it is
-strict for all $u > 0$.
+holds for all $u > 0$ if and only if $c \ge 1/(4\nu)$, and is strict for all
+$u > 0$ whenever $c > 1/(4\nu)$ (as well as at $c = 1/2$ for $\nu = 1/2$).
 
 Second, we refute the Baricz-Ponnusamy conjecture on $(-1, \infty)$ for every
 fixed $u > 0$ via the exact reflection identity $P_{-1}(u) = P_1(u) < P_0(u)$
 and the boundary derivative $\partial_\nu P_\nu(u)|_{\nu=0} = -K_0(u)^2 < 0$.
+While this elementary obstruction settles the originally stated domain
+$(-1, \infty)$, the deeper question is the exact phase diagram on the natural
+corrected half-line $[0, \infty)$.
 
-Third, on the natural half-line $[0, \infty)$, we prove a complete global
-if-and-only-if characterization: $\nu \mapsto P_\nu(u)$ is log-convex on
-$[0, \infty)$ if and only if $0 < u \le u_*$, where
-$u_* = 0.3403203351\ldots$ is the unique positive zero of
-$\Phi_0(u) := \partial_\nu^2 \log P_\nu(u)|_{\nu=0}$. The proof combines a
-purely analytic Dixon-Ferrar barrier for $2\nu \arsinh(j_{0,1}/(2u)) \ge 6$, a
-quadratic integration-by-parts certificate for $u \in (0, 1/500]$, an elementary
-rational certificate for $u \ge 3$, and rigorous FLINT/Arb interval arithmetic
-on the remaining compact domain. Finally, we prove a Kontorovich-Lebedev
-spectral variance identity for $\nu^2 \partial_\nu^2 \log P_\nu(u)$, the exact
+Third, on $[0, \infty)$, we prove a complete global if-and-only-if
+characterization: $\nu \mapsto P_\nu(u)$ is log-convex on $[0, \infty)$ if and
+only if $0 < u \le u_*$, where $u_* = 0.3403203351\ldots$ is the unique
+positive zero of $\Phi_0(u) := \partial_\nu^2 \log P_\nu(u)|_{\nu=0}$. The
+proof combines a purely analytic Dixon-Ferrar barrier for
+$2\nu \arsinh(j_{0,1}/(2u)) \ge 6$, a quadratic integration-by-parts
+certificate for $u \in (0, 1/500]$, an elementary rational certificate for
+$u \ge 3$, and a self-contained zero-float FLINT/Arb interval certificate on
+the remaining compact domain. Finally, we prove a Kontorovich-Lebedev spectral
+variance identity for $\nu^2 \partial_\nu^2 \log P_\nu(u)$, the exact
 asymptotic inflection curves
 $\nu_*(u)^2 = u^2 - \frac{13}{16} + O(u^{-2})$ and
-$\nu_{\mathrm{conv}}(u)^2 = \frac{1}{2} u^2 - \frac{5}{6} + O(u^{-2})$, the
-boundary convexity threshold $u_{\mathrm{conv}} = 0.6391066785\ldots$
-above which ordinary convexity on $[0, \infty)$ fails, and the discrete reverse
-Turan failure $P_{\nu-1}(u) P_{\nu+1}(u) < P_\nu(u)^2$ for large $u$. All
-computational steps are verified without floating-point arithmetic,
-cross-checked at 50 digits, and paired with an \texttt{Init}-only Lean 4.36.0
-formalization of all algebraic and polynomial certificates.
+$\nu_{\mathrm{conv}}(u)^2 = \frac{1}{2} u^2 - \frac{5}{6} + O(u^{-2})$
+(with global sector uniqueness), the boundary convexity threshold
+$u_{\mathrm{conv}} = 0.6391066785\ldots$ above which ordinary convexity on
+$[0, \infty)$ fails, and the discrete reverse Turan failure
+$P_{\nu-1}(u) P_{\nu+1}(u) < P_\nu(u)^2$ for large $u$. All computational steps
+are verified without floating-point arithmetic, cross-checked at 50 digits, and
+paired with an \texttt{Init}-only Lean 4.36.0 formalization of all algebraic
+and polynomial certificates.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -83,43 +87,48 @@ The product of modified Bessel functions of the first and second kinds,
   P_\nu(u) := I_\nu(u) K_\nu(u), \qquad u > 0, \; \nu \in \mathbb{R},
 \end{equation}
 plays a central role in probability, potential theory, special functions, and
-spectral analysis. A landmark result of Hartman \cite{Hartman1977} establishes
-that for every $\nu > 1/2$, the derivative of $u \mapsto u P_\nu(u)$ is
-completely monotone on $(0, \infty)$, so $u \mapsto u P_\nu(u)$ is strictly
-increasing and strictly concave on $(0, \infty)$ (with $u P_{1/2}(u) = (1 - e^{-2u})/2$
-also strictly increasing and strictly concave on $(0, \infty)$). While the
-$u$-monotonicity, $u$-convexity, and two-sided rational bounds for $P_\nu(u)$
-have been extensively investigated \cite{Hartman1977,Baricz2010,SeguraSuzuki2026},
-the convexity and log-convexity of $P_\nu(u)$ as a function of the order $\nu$
-have remained open since the 2013 paper of Baricz and Ponnusamy
+spectral analysis. A landmark result of Hartman \cite{Hartman1977} establishes that for every
+$\nu > 1/2$, the function $u \mapsto u P_\nu(u)$ is concave on $(0, \infty)$
+(and for $\nu = 1/2$, $u P_{1/2}(u) = (1 - e^{-2u})/2$ is strictly increasing
+and strictly concave on $(0, \infty)$). While the $u$-monotonicity,
+$u$-concavity, and two-sided rational bounds in $u$ for $P_\nu(u)$ have been
+extensively investigated \cite{Hartman1977,Baricz2010,SeguraSuzuki2026}, the
+convexity and log-convexity of $P_\nu(u)$ as a function of the order $\nu$ have
+remained open since the 2013 paper of Baricz and Ponnusamy
 \cite{BariczPonnusamy2013}.
 
-In \cite[Theorem 2]{BariczPonnusamy2013}, Baricz and Ponnusamy asserted that for
-every $\nu \ge 1/2$ and every $u > 0$,
-\begin{equation}\label{eq:BP-thm2-false}
-  I_{\nu-1}(u) K_{\nu-1}(u) + I_{\nu+1}(u) K_{\nu+1}(u) \ge 2 I_\nu(u) K_\nu(u)
-  \qquad \text{(claimed in \cite[eq. (3.1)]{BariczPonnusamy2013})},
-\end{equation}
-and inferred that the integer sequence $\{P_n(u)\}_{n \ge 1}$ is convex for
-every $u > 0$. Combining \eqref{eq:BP-thm2-false} with the known monotonicity
-of $\nu \mapsto P_\nu(u)$ on $[0, \infty)$, they posed the following open
-problem \cite[Conjecture, p. 531]{BariczPonnusamy2013}:
+In \cite[Theorem 2]{BariczPonnusamy2013} (see also the companion preprint
+\texttt{arXiv:1010.3346v1}, Theorem 2), Baricz and Ponnusamy stated verbatim:
 \begin{quote}
-\emph{For every fixed $u > 0$, the function $\nu \mapsto I_\nu(u) K_\nu(u)$ is
-log-convex on $(-1, \infty)$ (and hence convex on $(-1, \infty)$).}
+\emph{``Moreover, for all $\nu \ge 1/2$ and $u > 0$ we have
+\begin{equation}\label{eq:BP-thm2-false}
+  2 I_\nu(u) K_\nu(u) \le I_{\nu-1}(u) K_{\nu-1}(u) + I_{\nu+1}(u) K_{\nu+1}(u).
+\end{equation}
+In particular, the sequence $\{I_n(u) K_n(u)\}_{n \ge 1}$ is decreasing and
+convex and for all $u > 0$ we have
+$I_0(u) K_0(u) > I_1(u) K_1(u) > I_2(u) K_2(u) > \cdots > I_n(u) K_n(u) > \cdots$.''}
+\end{quote}
+At the close of the same section (\cite[Conjecture, p.~531]{BariczPonnusamy2013};
+\texttt{arXiv:1010.3346v1}, Conjecture), motivated by their Theorems 1 and 2,
+they posed verbatim:
+\begin{quote}
+\emph{``Conjecture. The function $\nu \mapsto I_\nu(u) K_\nu(u)$ is log-convex
+on $(-1, \infty)$ for all $u > 0$ fixed.''}
 \end{quote}
 
-We show that the true picture is substantially richer and completely settle
-both Theorem 2 and the Conjecture of \cite{BariczPonnusamy2013}. First,
-\eqref{eq:BP-thm2-false} is false for every fixed $\nu \ge 1/2$ once $u$ is
-large enough, because the proof in \cite{BariczPonnusamy2013} dropped a factor
-of $2$ when applying Hartman's concavity $(u P_\nu)'' < 0$; restoring that
-factor yields a sharp weighted inequality with exact threshold weight
-$c = 1/(4\nu)$. Second, the conjecture on $(-1, \infty)$ is false for every
-$u > 0$. Third, on the natural half-line $[0, \infty)$, log-convexity undergoes
-a sharp phase transition at a single universal constant $u_* \approx 0.3403203351$:
-it holds globally on $[0, \infty)$ when $0 < u \le u_*$ and fails near $\nu = 0$
-for every $u > u_*$.
+We completely settle both statements and establish the true global phase
+structure of $\nu \mapsto P_\nu(u)$. First, \eqref{eq:BP-thm2-false} is false
+for every fixed $\nu \ge 1/2$ once $u$ is sufficiently large, because the proof
+in \cite{BariczPonnusamy2013} omitted a factor of $2$ when substituting
+recurrences into Hartman's concavity inequality $u P_\nu''(u) \le -2 P_\nu'(u)$;
+restoring that factor yields a sharp weighted inequality with exact threshold
+weight $c = 1/(4\nu)$. Second, the conjecture as stated on $(-1, \infty)$ fails
+for every $u > 0$ by an elementary reflection obstruction
+$P_{-1}(u) = P_1(u) < P_0(u)$. Third, on the natural corrected half-line
+$[0, \infty)$ where $\nu \mapsto P_\nu(u)$ is strictly decreasing,
+log-convexity undergoes a sharp phase transition at a single universal constant
+$u_* \approx 0.3403203351$: it holds globally on $[0, \infty)$ if and only if
+$0 < u \le u_*$.
 
 \subsection{Statement of Main Theorems}
 
@@ -135,8 +144,9 @@ Notice that $\Phi_0(u) = \Psi_0(u) - (\partial_\nu \log P_\nu(u)|_{\nu=0})^2 < \
 for every $u > 0$.
 
 \begin{theorem}[Refutation of Baricz-Ponnusamy Theorem 2 and Sharp Weighted Repair]\label{thm:weighted}
-For every $\nu \neq 0$ and every $u > 0$, the product $P_\nu(u) = I_\nu(u) K_\nu(u)$
-satisfies the exact differential-difference identities
+For every $\nu \in \mathbb{R}$ and every $u > 0$, the product
+$P_\nu(u) = I_\nu(u) K_\nu(u)$ satisfies the exact differential-difference
+identities
 \begin{align}
   P_{\nu-1}(u) + P_{\nu+1}(u) - 2 P_\nu(u)
     &= -\frac{1}{u} \frac{d}{du}\bigl(u P_\nu'(u)\bigr),
@@ -179,9 +189,9 @@ Consequently:
     \left(\frac{1}{2} + c\right) P_{\nu-1}(u) + \left(\frac{1}{2} - c\right) P_{\nu+1}(u)
       \ge P_\nu(u)
   \end{equation}
-  holds for all $u > 0$ if and only if $c \ge \frac{1}{4\nu}$. Whenever
-  $c \ge \frac{1}{4\nu}$, inequality \eqref{eq:weighted-sharp} is strict for
-  every $u > 0$.
+  holds for all $u > 0$ if and only if $c \ge \frac{1}{4\nu}$. Moreover,
+  inequality \eqref{eq:weighted-sharp} is strict for every $u > 0$ whenever
+  $c > \frac{1}{4\nu}$, and also at $c = 1/2$ when $\nu = 1/2$.
 \end{enumerate}
 \end{theorem}
 
@@ -250,13 +260,15 @@ and only if $0 < u \le u_*$. In fact,
   $\partial_\nu^2 \log P_\nu(u) > 0$ holds throughout the explicit hyperbolic
   region $\nu \ge \frac{5}{2} \sqrt{u^2 + \frac{3}{2}}$ for every $u > 0$.
 
-  \item \emph{Exact large-$u$ inflection asymptotics:} As $u \to \infty$, the
-  uniform expansion of $P_\nu(u)$ yields a unique sign change $\nu_*(u)$ of
-  $\partial_\nu^2 \log P_\nu(u)$ in the regime $\nu \asymp u$, satisfying
+  \item \emph{Exact large-$u$ inflection asymptotics:} For any fixed
+  $\delta \in (0, 1)$ and all sufficiently large $u \ge u_0(\delta)$, the
+  function $\nu \mapsto \partial_\nu^2 \log P_\nu(u)$ has a unique zero
+  $\nu_*(u)$ in the sector $[\delta u, \delta^{-1} u]$, and it satisfies
   \begin{equation}\label{eq:inflection-log}
     \nu_*(u)^2 = u^2 - \frac{13}{16} + O(u^{-2}),
     \qquad
-    \nu_*(u) = u - \frac{13}{32 u} + O(u^{-3}).
+    \nu_*(u) = u - \frac{13}{32 u} + O(u^{-3})
+    \qquad (u \to \infty).
   \end{equation}
 \end{enumerate}
 \end{theorem}
@@ -275,12 +287,15 @@ and only if $0 < u \le u_*$. In fact,
   be convex on $[0, \infty)$ for every $u > u_{\mathrm{conv}}$ (while it is
   strictly convex on $[0, \infty)$ for all $u \in (0, u_*]$ by
   Theorem~\ref{thm:global-iff}).
-  \item In the large-$u$ regime $\nu \asymp u$, the ordinary convexity
-  inflection curve $\nu_{\mathrm{conv}}(u)$ satisfies
+  \item For any fixed $\delta \in (0, 1/\sqrt{2})$ and all sufficiently large
+  $u \ge u_1(\delta)$, the function $\nu \mapsto \partial_\nu^2 P_\nu(u)$ has a
+  unique zero $\nu_{\mathrm{conv}}(u)$ in $[\delta u, \delta^{-1} u]$,
+  satisfying
   \begin{equation}\label{eq:inflection-conv}
     \nu_{\mathrm{conv}}(u)^2 = \frac{1}{2} u^2 - \frac{5}{6} + O(u^{-2}),
     \qquad
-    \nu_{\mathrm{conv}}(u) = \frac{u}{\sqrt{2}} - \frac{5\sqrt{2}}{12 u} + O(u^{-3}).
+    \nu_{\mathrm{conv}}(u) = \frac{u}{\sqrt{2}} - \frac{5\sqrt{2}}{12 u} + O(u^{-3})
+    \qquad (u \to \infty).
   \end{equation}
   \item For every fixed $\nu \ge 0$, the discrete Turan expression satisfies
   \begin{equation}\label{eq:discrete-turan}
@@ -317,26 +332,39 @@ Adding \eqref{eq:h5} to $u$ times \eqref{eq:h6} produces
   2\nu\bigl(u P_\nu''(u) + P_\nu'(u)\bigr)
     = 2\nu u \bigl(2 P_\nu(u) - P_{\nu-1}(u) - P_{\nu+1}(u)\bigr),
 \]
-which divides by $2\nu u$ to give \eqref{eq:unweighted-id}. On the other hand,
-adding \emph{twice} \eqref{eq:h5} to $u$ times \eqref{eq:h6} gives
+which divides by $2\nu u$ to give \eqref{eq:unweighted-id} for all $\nu \neq 0$,
+and extends to $\nu = 0$ by continuity of both sides in $\nu$. On the other
+hand, adding \emph{twice} \eqref{eq:h5} to $u$ times \eqref{eq:h6} gives
 \[
   2\nu\bigl(u P_\nu''(u) + 2 P_\nu'(u)\bigr)
     = u\bigl(4\nu P_\nu(u) - (2\nu + 1) P_{\nu-1}(u) - (2\nu - 1) P_{\nu+1}(u)\bigr).
 \]
 Since $(u P_\nu(u))'' = u P_\nu''(u) + 2 P_\nu'(u)$, dividing by $u$ yields
-\eqref{eq:weighted-id}. Both eliminations are formally verified in
-\texttt{BariczPonnusamy.lean} as the theorems
-\texttt{unweighted\_recurrence\_identity} and
-\texttt{sharp\_weighted\_recurrence\_identity}.
+\eqref{eq:weighted-id} for all $\nu \in \mathbb{R}$ (at $\nu = 0$, both sides
+vanish because $P_{-1}(u) = P_1(u)$). Both eliminations are verified formally in Lean 4
+(\texttt{BariczPonnusamy.lean}) as the theorems
+\texttt{unweighted\_\-recurrence\_\-identity} and
+\texttt{sharp\_\-weighted\_\-recurrence\_\-identity}.
 
 \medskip\noindent
 \emph{Diagnosis of the slip in \cite{BariczPonnusamy2013}.}
-In the proof of \cite[Theorem 2]{BariczPonnusamy2013}, the authors invoked
-Hartman's theorem $(u P_\nu(u))'' \le 0$ for $\nu \ge 1/2$, which gives
-$u P_\nu''(u) + 2 P_\nu'(u) \le 0$. However, when substituting \eqref{eq:h5} and
-\eqref{eq:h6}, they omitted the factor $2$ multiplying $P_\nu'(u)$, thereby
-evaluating $u P_\nu''(u) + P_\nu'(u)$ instead of $u P_\nu''(u) + 2 P_\nu'(u)$
-and arriving at the false unweighted inequality \eqref{eq:BP-thm2-false}.
+In the proof of \cite[Theorem 2]{BariczPonnusamy2013} (\texttt{arXiv:1010.3346v1},
+proof of Theorem 2), after citing Hartman's concavity of $u \mapsto u P_\nu(u)$
+for $\nu \ge 1/2$, the authors wrote verbatim:
+\begin{quote}
+\emph{``Consequently, for all $u > 0$ and $\nu \ge 1/2$ we have
+$u P_\nu''(u) \le -2 P_\nu'(u)$. Now, combining this with \eqref{eq:h5} and
+\eqref{eq:h6} we obtain for all $u > 0$ and $\nu \ge 1/2$
+\[
+  2\nu\bigl[2 P_\nu(u) - (P_{\nu-1}(u) + P_{\nu+1}(u))\bigr] \le 0,
+\]
+which is equivalent to \eqref{eq:BP-thm2-false}.''}
+\end{quote}
+Comparing with \eqref{eq:unweighted-id} and \eqref{eq:weighted-id}, we see that
+when substituting \eqref{eq:h5} and \eqref{eq:h6} into
+$u P_\nu''(u) + 2 P_\nu'(u) \le 0$, the factor $2$ multiplying $P_\nu'(u)$ was
+dropped, producing $u P_\nu''(u) + P_\nu'(u) \le 0$ and hence the false
+unweighted inequality \eqref{eq:BP-thm2-false}.
 
 \medskip\noindent
 \emph{Proof of (a).}
@@ -379,18 +407,17 @@ Stage 1.
 \emph{Proof of (b).}
 If $c < \frac{1}{4\nu}$, then $4\nu c - 1 < 0$, so \eqref{eq:weighted-asymp}
 shows that \eqref{eq:weighted-sharp} fails for all sufficiently large $u > 0$.
-Conversely, for $\nu > 1/2$, Hartman's theorem \cite{Hartman1977} implies that
-$(u P_\nu(u))'$ is non-constant and completely monotone on $(0, \infty)$, so
-$(u P_\nu(u))'' < 0$ strictly for all $u > 0$; for $\nu = 1/2$,
-$(u P_{1/2}(u))'' = -2 e^{-2u} < 0$ for all $u > 0$ directly. Hence by
-\eqref{eq:weighted-id},
+Conversely, for $\nu > 1/2$, Hartman's theorem \cite{Hartman1977} (as directly
+invoked in \cite[Theorem 2]{BariczPonnusamy2013}) gives $(u P_\nu(u))'' \le 0$
+on $(0, \infty)$; for $\nu = 1/2$, $(u P_{1/2}(u))'' = -2 e^{-2u} < 0$ for all
+$u > 0$ directly. Hence by \eqref{eq:weighted-id},
 \[
   \left(\frac{1}{2} + \frac{1}{4\nu}\right) P_{\nu-1}(u)
   + \left(\frac{1}{2} - \frac{1}{4\nu}\right) P_{\nu+1}(u) - P_\nu(u)
-  = -\frac{1}{2u} \frac{d^2}{du^2}\bigl(u P_\nu(u)\bigr) > 0
+  = -\frac{1}{2u} \frac{d^2}{du^2}\bigl(u P_\nu(u)\bigr) \ge 0
 \]
-for every $\nu \ge 1/2$ and every $u > 0$. Finally, for any $c > \frac{1}{4\nu}$,
-writing
+for every $\nu \ge 1/2$ and every $u > 0$, with strict inequality when
+$\nu = 1/2$. Finally, for any $c > \frac{1}{4\nu}$, writing
 \begin{align*}
   \left(\frac{1}{2} + c\right) P_{\nu-1} + \left(\frac{1}{2} - c\right) P_{\nu+1} - P_\nu
   &= \left[\left(\frac{1}{2} + \frac{1}{4\nu}\right) P_{\nu-1}
@@ -405,8 +432,8 @@ $\nu \in [1/2, 1)$, set $\alpha := 1 - \nu \in (0, 1/2]$; since
 $K_{-\alpha}(u) = K_\alpha(u)$ and
 $I_{-\alpha}(u) = I_\alpha(u) + \frac{2}{\pi}\sin(\pi\alpha) K_\alpha(u) > I_\alpha(u)$,
 we obtain $P_{\nu-1}(u) = I_{-\alpha}(u) K_\alpha(u) > P_\alpha(u) > P_{\nu+1}(u)$
-because $0 < \alpha < \nu + 1$. Therefore both terms are strictly positive,
-completing the proof of (b).
+because $0 < \alpha < \nu + 1$. Therefore the second term is strictly positive
+for every $c > \frac{1}{4\nu}$, completing the proof of (b).
 \end{proof}
 
 \section{Proof of Theorem~\ref{thm:refute-conj}: Universal Failure on \texorpdfstring{$(-1, \infty)$}{(-1, infinity)}}\label{sec:thm2}
@@ -840,24 +867,39 @@ giving the uniform kernel bound
     \le \frac{C_1}{j_{0,1}^{3/2}} e^{-\frac{3}{2}(t - t_1)}
     \qquad (\forall t \ge t_1).
 \end{equation}
-Applying \eqref{eq:ibp-general} and \eqref{eq:ibp-kernel} to $f(t) = Q(t) e^{-2\nu t}$,
-expanding $Q(t_1 + x)/t_1^3 = q_0 + q_1 (x/t_1) + q_2 (x/t_1)^2$ with
+Applying \eqref{eq:ibp-general} to $f(t) = Q(t) e^{-2\nu t}$, the quotient
+derivative inside the integral evaluates to
+\[
+  \left(\frac{Q(t) e^{-2\nu t}}{2 u^2 \sinh(2t)}\right)'
+    = \frac{Q'(t) - Q(t)\bigl(2\nu + 2\coth(2t)\bigr)}{2 u^2 \sinh(2t)} e^{-2\nu t}.
+\]
+For $t = t_1 + x \ge t_1 \ge t_{1,\min}$, we have $Q(t) > 0$, $Q'(t) > 0$,
+$e^{-2\nu t} \le e^{-L}$, and
+$2\nu + 2\coth(2t) \le \frac{L}{t_{1,\min}} + 2\coth(2 t_{1,\min}) =: \rho(L)$.
+By the triangle inequality and \eqref{eq:ibp-kernel},
+\[
+  \left|\left(\frac{Q(t) e^{-2\nu t}}{2 u^2 \sinh(2t)}\right)' z(t) J_1(z(t))\right|
+    \le \frac{C_1 e^{-L}}{j_{0,1}^{3/2}} e^{-\frac{3}{2} x}
+      \bigl(\rho(L)\, Q(t_1 + x) + Q'(t_1 + x)\bigr).
+\]
+Expanding $Q(t_1 + x)/t_1^3 = q_0 + q_1 (x/t_1) + q_2 (x/t_1)^2$ with
 $0 \le q_0 \le E_0(L, 1) - 2 E_1(L, 1) + E_2(L, 1)$,
-$0 \le q_1 \le 2(E_0(L, 1) - E_1(L, 1))$, $0 \le q_2 \le E_0(L, 1)$, and using
-$\sqrt{j_{0,1}^2 + 4u^2} > j_{0,1}$, $2\nu + 2\coth(2t) \le \frac{L}{t_{1,\min}} + 2\coth(2 t_{1,\min})$,
-and $e^{-2\nu(t_1 + x)} \le e^{-L}$ yields the $u$-uniform upper bound
+$0 \le q_1 \le 2(E_0(L, 1) - E_1(L, 1))$, $0 \le q_2 \le E_0(L, 1)$, noting
+$Q'(t_1 + x)/t_1^3 = (q_1 + 2 q_2 x/t_1)/t_1$, using $\sqrt{j_{0,1}^2 + 4u^2} > j_{0,1}$,
+and evaluating $\int_0^\infty x^j e^{-\frac{3}{2} x}\,dx = j!/(3/2)^{j+1}$ for
+$j = 0, 1, 2$ yields the $u$-uniform upper bound
 \begin{align*}
   \frac{|J_{\mathrm{cross}}|}{t_1^4}
     &\le \frac{q_0 e^{-L} J_1(j_{0,1})}{j_{0,1} t_{1,\min}}
       + \frac{e^{-L} C_1}{j_{0,1}^{3/2} t_{1,\min}}
-        \Biggl[\left(\frac{L}{t_{1,\min}} + 2\coth(2 t_{1,\min})\right)
-          \left(\frac{2}{3} q_0 + \frac{4 q_1}{9 t_{1,\min}} + \frac{16 q_2}{27 t_{1,\min}^2}\right) \\
-    &\qquad\qquad\qquad\qquad\qquad\qquad\quad
+        \Biggl[\rho(L)
+          \left(\frac{2}{3} q_0 + \frac{4 q_1}{9 t_{1,\min}} + \frac{16 q_2}{27 t_{1,\min}^2}\right)
           + \frac{2 q_1}{3 t_{1,\min}} + \frac{8 q_2}{9 t_{1,\min}^2}\Biggr].
 \end{align*}
-Applying \eqref{eq:ibp-general} and \eqref{eq:ibp-kernel} identically to
-$f(t) = t^k e^{-2\nu t}$ ($k = 0, 1, 2$) yields $u$-uniform upper bounds
-$|R_k|/t_1^{k+1} \le r_k(L)$, where
+Applying the same steps to $f(t) = t^k e^{-2\nu t}$ ($k = 0, 1, 2$), where
+$(t^k e^{-2\nu t}/(2u^2\sinh(2t)))' = t^k e^{-2\nu t}(k/t - 2\nu - 2\coth(2t))/(2u^2\sinh(2t))$
+and $|k/t - 2\nu - 2\coth(2t)| \le (k + L)/t_{1,\min} + 2\coth(2 t_{1,\min})$,
+yields $u$-uniform upper bounds $|R_k|/t_1^{k+1} \le r_k(L)$, where
 \[
   r_k(L) := e^{-L}\left[\frac{J_1(j_{0,1})}{j_{0,1} t_{1,\min}}
     + \frac{C_1}{j_{0,1}^{3/2} t_{1,\min}}
@@ -873,8 +915,12 @@ Thus
 \]
 In Stage 4 of \texttt{verify\_zero\_float.py}, adaptive interval subdivision in
 FLINT/Arb certifies this lower bound to be strictly positive across the entire
-continuum $L \in [0, 6]$ in 151 intervals, with global minimum margin exceeding
-$1.11989 \times 10^{-4} > 0$.
+continuum $L \in [0, 6]$ in 151 intervals, with global minimum absolute margin
+exceeding $1.11989 \times 10^{-4} > 0$. Because the main term
+$\widehat{m}_0 \widehat{m}_2 - \widehat{m}_1^2$ itself scales as
+$O(L^{-4}) \approx 6.5 \times 10^{-4}$ near $L = 6$, the pointwise safety
+margin exceeds $15\%$ of the main term at $L = 0$ ($0.01282$ versus $0.0803$)
+and exceeds $95\%$ at $L = 6$ ($0.000627$ versus $0.000658$).
 \end{proof}
 
 \section{Rigorous Zero-Float FLINT/Arb Certification on the Compact Domain}\label{sec:flint}
@@ -1019,6 +1065,91 @@ $\frac{D + 1 + n - i}{D + 1 - i} = 1 + \frac{n}{D + 1 - i} \le 1 + \frac{n}{m - 
 is at most $\binom{n + m}{m}$, whose generating series is $(1 - q)^{-(m+1)}$.
 \end{proof}
 
+\begin{lemma}[Exact Integer Removable-Singularity Jet and $u$-Derivative]\label{lem:int-snap}
+Let $\nu_{\mathrm{pt}} \in \mathbb{R}$, $d := \nu - \nu_{\mathrm{pt}}$,
+$S_+(d) := S(\nu_{\mathrm{pt}} + d, u)$, $S_-(d) := S(-\nu_{\mathrm{pt}} - d, u)$,
+$S_{+,u}(d) := S_u(\nu_{\mathrm{pt}} + d, u)$, and
+$S_{-,u}(d) := S_u(-\nu_{\mathrm{pt}} - d, u)$. Define
+\begin{align*}
+  A(d) &:= S_+(d) S_-(d) - (u/2)^{2(\nu_{\mathrm{pt}} + d)} S_+(d)^2, \\
+  A_u(d) &:= S_{+,u}(d) S_-(d) + S_+(d) S_{-,u}(d)
+    - (u/2)^{2(\nu_{\mathrm{pt}} + d)}\bigl(2(\nu_{\mathrm{pt}} + d) S_+(d)^2
+      + 2 S_+(d) S_{+,u}(d)\bigr).
+\end{align*}
+Then $P_{\nu_{\mathrm{pt}} + d}(u) = \frac{\pi}{2\sin(\pi(\nu_{\mathrm{pt}} + d))} A(d)$
+and $Q_{\nu_{\mathrm{pt}} + d}(u) := u \partial_u P_{\nu_{\mathrm{pt}} + d}(u)
+= \frac{\pi}{2\sin(\pi(\nu_{\mathrm{pt}} + d))} A_u(d)$.
+Moreover, whenever $\nu_{\mathrm{pt}} = n \in \mathbb{Z}_{\ge 0}$, both $A(0) = 0$
+and $A_u(0) = 0$ vanish identically for all $u > 0$, and
+\[
+  P_{n + d}(u) = \frac{(-1)^n A(d) / d}{\frac{2}{\pi}\sin(\pi d) / d},
+  \qquad
+  Q_{n + d}(u) = \frac{(-1)^n A_u(d) / d}{\frac{2}{\pi}\sin(\pi d) / d},
+\]
+where $\frac{2}{\pi}\sin(\pi d)/d = 2 - \frac{\pi^2}{3} d^2 + \dots$ has
+invertible constant term $2$. In particular, computing the Taylor jets of
+$S_\pm, S_{\pm,u}$ to precision $D + 2$ and shifting both numerator and
+denominator by one degree yields rigorous degree-$D$ Taylor jets of $P$ and $Q$
+around $n$ with no division by zero.
+\end{lemma}
+
+\begin{proof}
+Differentiating $A(d)$ in $\log u$ via
+$u \partial_u ((u/2)^{2\nu}) = 2\nu (u/2)^{2\nu}$ gives
+$u \partial_u A(d) = A_u(d)$, hence
+\[
+  Q_{\nu_{\mathrm{pt}} + d}(u)
+    = \frac{\pi}{2\sin(\pi(\nu_{\mathrm{pt}} + d))} A_u(d).
+\]
+When $\nu_{\mathrm{pt}} = n \in \mathbb{Z}_{\ge 0}$, the identity
+$I_{-n}(u) = I_n(u)$ implies $(u/2)^{-n} S(-n, u) = (u/2)^n S(n, u)$, hence
+$S(n, u) S(-n, u) - (u/2)^{2n} S(n, u)^2 = 0$ identically for all $u > 0$.
+Thus $A(0) = 0$ and $A_u(0) = u \partial_u A(0) = 0$. Since
+$\sin(\pi(n + d)) = (-1)^n \sin(\pi d)$, dividing both numerator and
+denominator by $d$ removes the apparent singularity exactly. Note that
+$S_-(d) = S(-\nu_{\mathrm{pt}} - d, u)$ is obtained from the Taylor jet of
+$S(-\nu_{\mathrm{pt}} + d, u)$ by multiplying the $j$-th coefficient by $(-1)^j$.
+\end{proof}
+
+\begin{lemma}[Centered Mean-Value Enclosures in 1D and 2D]\label{lem:mvt-enclosure}
+Let $P(\nu, u) := P_\nu(u) > 0$, $Q(\nu, u) := u \partial_u P_\nu(u)$, and
+$g(\nu, u) := \partial_\nu^2 \log P_\nu(u)$. Then
+\begin{equation}\label{eq:ud2u-id}
+  u \frac{\partial}{\partial u} g(\nu, u)
+    = \frac{\partial^2}{\partial \nu^2} \left(\frac{Q}{P}\right)
+    = \frac{Q'' P^2 - 2 Q' P' P - Q P'' P + 2 Q (P')^2}{P^3},
+\end{equation}
+where primes denote $\partial_\nu$. For any rectangle
+$[a, b] \times [c, d] \subset (0, \infty) \times [0, \infty)$ and any reference
+point $(u_m, \nu_{\mathrm{eval}}) \in [a, b] \times [c, d]$, set
+$r_{\log u} := \max(|\log b - \log u_m|, |\log u_m - \log a|)$ and
+$r_\nu := \max(|d - \nu_{\mathrm{eval}}|, |\nu_{\mathrm{eval}} - c|)$. Then
+for every $(u, \nu) \in [a, b] \times [c, d]$,
+\begin{equation}\label{eq:mvt-2d}
+  \bigl|g(\nu, u) - g(\nu_{\mathrm{eval}}, u_m)\bigr|
+    \le \left(\sup_{[a,b]\times[c,d]} |\partial_\nu^3 \log P|\right) r_\nu
+      + \left(\sup_{[a,b]\times[c,d]} |u \partial_u g|\right) r_{\log u}.
+\end{equation}
+Similarly, on any 1D interval $[a, b] \subset (0, \infty)$ with $u_m \in [a, b]$,
+\[
+  \bigl|\Phi_0(u) - \Phi_0(u_m)\bigr|
+    \le \left(\sup_{[a,b]} |u \Phi_0'|\right) r_{\log u},
+  \qquad
+  \bigl|\Psi_0(u) - \Psi_0(u_m)\bigr|
+    \le \left(\sup_{[a,b]} |u \Psi_0'|\right) r_{\log u},
+\]
+where $u \Psi_0'(u) = (Q'' P - Q P'')/P^2|_{\nu=0}$.
+\end{lemma}
+
+\begin{proof}
+Since $\partial_\nu$ and $u \partial_u$ commute on $(0, \infty) \times \mathbb{R}$
+and $u \partial_u \log P = Q/P$, differentiating twice in $\nu$ gives
+\eqref{eq:ud2u-id}. Applying the Mean Value Theorem to the smooth function
+$(\xi, \nu) \mapsto g(\nu, e^\xi)$ along the line segment from
+$(\log u_m, \nu_{\mathrm{eval}})$ to $(\log u, \nu)$ yields \eqref{eq:mvt-2d}
+and its 1D specializations immediately.
+\end{proof}
+
 \subsection{Proof of Theorem~\ref{thm:global-iff} and Certification Summary}\label{sec:cert-summary}
 
 \begin{proof}[Proof of Theorem~\ref{thm:global-iff}]
@@ -1026,18 +1157,19 @@ is at most $\binom{n + m}{m}$, whose generating series is $(1 - q)^{-(m+1)}$.
 By Proposition~\ref{prop:quad-ibp}, $\Phi_0(u) > 0$ for all $u \in (0, 1/500]$.
 By Proposition~\ref{prop:large-u}, $\Phi_0(u) < 0$ for all $u \ge 3$.
 On $[1/500, 3]$, Stage 5 of \texttt{verify\_zero\_float.py} evaluates
-$\Phi_0(u)$ and $u \Phi_0'(u)$ directly from the degree-$3$ jet of
-\eqref{eq:P-series-rep} at $\nu_{\mathrm{pt}} = 0$ with $K = 22$ terms at
-50-digit working precision:
+$\Phi_0(u)$ and $u \Phi_0'(u)$ from Lemma~\ref{lem:int-snap} at
+$\nu_{\mathrm{pt}} = 0$ with $K = 22$ terms (Lemma~\ref{lem:S-tail} holds with
+$x_{\min} = 22.5 \ge 2$ and $q_u < 0.006 \ll 1/2$) at 50-digit working precision,
+using the centered 1D mean-value enclosure of Lemma~\ref{lem:mvt-enclosure}:
 \begin{itemize}
   \item Bisection on $[34/100, 35/100]$ encloses a root
   \[
     u_* \in [0.34032033513167971296007354261529236463 \pm 3.51 \times 10^{-39}].
   \]
   \item Adaptive log-midpoint subdivision certifies $\Phi_0(u) > 0$ on
-  $[1/500, u_*^{\mathrm{lo}} - 1/100]$ (255 intervals), $u \Phi_0'(u) < 0$ on
+  $[1/500, u_*^{\mathrm{lo}} - 1/100]$ (51 intervals), $u \Phi_0'(u) < 0$ on
   $[u_*^{\mathrm{lo}} - 1/100, u_*^{\mathrm{hi}} + 1/100]$ (7 intervals), and
-  $\Phi_0(u) < 0$ on $[u_*^{\mathrm{hi}} + 1/100, 3]$ (6263 intervals).
+  $\Phi_0(u) < 0$ on $[u_*^{\mathrm{hi}} + 1/100, 3]$ (955 intervals).
 \end{itemize}
 Hence $u_*$ is the unique positive zero of $\Phi_0$ on $(0, \infty)$, with
 $\Phi_0 > 0$ on $(0, u_*)$ and $\Phi_0 < 0$ on $(u_*, \infty)$. In particular,
@@ -1054,17 +1186,14 @@ so $\partial_\nu^2 \log P_\nu(u) > 0$ by Proposition~\ref{prop:no-ibp}.
 It remains to cover $[1/500, u_*] \times [0, 8/5]$. Stage 6 of
 \texttt{verify\_zero\_float.py} partitions this rectangle into three subregions
 with $\varepsilon := 1/100$, using expansion degree $D = 14$, truncation
-$K = 12$, circle radius $R_0 = 9/20$, integer snapping to $n \in \{0, 1\}$
-whenever $|v_m - n| < 3/25$ and $|c - n|, |d - n| < R_0/3$, and the centered
-mean-value enclosure in $(\log u, \nu)$:
-\[
-  g(u, \nu) \in g(u_m, \nu_{\mathrm{eval}})
-    + \bigl[-\|u \partial_u g\|_\infty r_{\log u} - \|\partial_\nu g\|_\infty r_\nu,
-            \; \|u \partial_u g\|_\infty r_{\log u} + \|\partial_\nu g\|_\infty r_\nu\bigr],
-\]
-where $g(u, \nu) := \partial_\nu^2 \log P_\nu(u)$ and
-$u \partial_u g = \partial_\nu^2(Q/P) = (Q'' P^2 - 2 Q' P' P - Q P'' P + 2 Q (P')^2)/P^3$
-with $Q = u \partial_u P$:
+$K = 12$, circle radius $R_0 = 9/20$, and integer snapping to $n \in \{0, 1\}$
+whenever $|v_m - n| < 3/25$ and $|c - n|, |d - n| < R_0/3$ (which guarantees
+that the evaluation radius $r = \max(|c - \nu_{\mathrm{pt}}|, |d - \nu_{\mathrm{pt}}|) < R_0/2$
+lies strictly inside the disk of Lemma~\ref{lem:circle-maj}). On each box,
+derivatives $P^{(m)}, Q^{(m)}$ ($0 \le m \le 3$) are enclosed via
+Lemmas~\ref{lem:S-tail}, \ref{lem:circle-maj}, and \ref{lem:int-snap}, and
+combined via the centered mean-value enclosure \eqref{eq:mvt-2d} of
+Lemma~\ref{lem:mvt-enclosure}:
 \begin{enumerate}[label=(\alph*)]
   \item \emph{Corner box $[u_*^{\mathrm{lo}} - \varepsilon, u_*^{\mathrm{hi}}] \times [0, \varepsilon]$:}
   15 boxes certify $\partial_\nu^3 \log P_\nu(u) > 0$ everywhere on the corner.
@@ -1130,34 +1259,64 @@ $\Var(Y) > 0$, so $\E[Y] \ge 1/2$ implies $\partial_\nu^2 \log P_\nu(u) > 0$.
 
 \medskip\noindent
 \emph{Part (c).} By Olver's uniform asymptotic expansion of $I_\nu(u)$ and
-$K_\nu(u)$ \cite[\S 10.41]{DLMF} (equivalently, solving the third-order ODE
-$u^3 y''' + 3 u^2 y'' - u(4u^2 + 4\nu^2 - 1) y' - 4 u^2 y = 0$ uniformly in
-$R := \sqrt{u^2 + \nu^2}$ and $q := u^2/R^2$), we obtain uniformly as
-$R \to \infty$ (together with $\nu$-derivatives in any sector $\nu / u \in [\delta, \delta^{-1}]$):
+$K_\nu(u)$ \cite[\S 10.41]{DLMF}, $P_\nu(u)$ is analytic in $\nu$ in a sector
+around the positive real axis and satisfies uniformly as
+$R := \sqrt{u^2 + \nu^2} \to \infty$ (with $\nu/u$ in any compact complex
+neighborhood of $[\delta, \delta^{-1}]$):
 \begin{equation}\label{eq:olver-P}
-  P_\nu(u) = \frac{1}{2 R}\left(1 + \frac{B_1(u, \nu)}{R^2}
-    + \frac{B_2(u, \nu)}{R^4} + O(R^{-6})\right),
-\end{equation}
-where
-\[
-  B_1(u, \nu) = \frac{u^2(u^2 - 4\nu^2)}{8 R^4},
+  P_\nu(u) = \frac{1}{2 R}\left(1 + \frac{B_1(u, \nu)}{R^2} + O(R^{-4})\right),
   \qquad
-  B_2(u, \nu) = \frac{u^2(27 u^6 - 472 u^4 \nu^2 + 592 u^2 \nu^4 - 64 \nu^6)}{128 R^8}.
-\]
-Differentiating $\log P_\nu(u) = -\log(2 R) + B_1/R^2 + (B_2 - \frac{1}{2} B_1^2)/R^4 + O(R^{-6})$
-twice with respect to $\nu$ gives
-\[
+  B_1(u, \nu) := \frac{u^2(u^2 - 4\nu^2)}{8 R^4},
+\end{equation}
+where $B_1$ is determined uniquely by substituting the ansatz
+$y = \frac{1}{2R}(1 + B_1/R^2 + O(R^{-4}))$ into the third-order ODE
+$u^3 y''' + 3 u^2 y'' - u(4u^2 + 4\nu^2 - 1) y' - 4 u^2 y = 0$ (collecting the
+$R^{-1}$ coefficient in $u = R v$, $\nu = R\sqrt{1 - v^2}$). Because the
+$O(R^{-4})$ remainder in \eqref{eq:olver-P} is holomorphic in $\nu$ on disks of
+radius $c_\delta R$ centered at $\nu \in [\delta u, \delta^{-1} u]$, Cauchy's
+integral formula permits term-by-term differentiation in $\nu$, with each
+$\partial_\nu$ multiplying the remainder by $O(R^{-1})$. Taking logarithms gives
+$\log P_\nu(u) = -\log(2R) + B_1(u, \nu)/R^2 + O(R^{-4})$, and direct
+differentiation yields
+\begin{align}
+  \frac{\partial^2}{\partial \nu^2}\bigl(-\log(2R)\bigr)
+    &= \frac{\nu^2 - u^2}{R^4},
+    \label{eq:olver-d2-lead} \\
+  \frac{\partial^2}{\partial \nu^2}\!\left(\frac{B_1(u, \nu)}{R^2}\right)
+    &= \frac{-u^2(40\nu^4 - 73\nu^2 u^2 + 7 u^4)}{4 R^{10}},
+    \label{eq:olver-d2-sub}
+\end{align}
+so that uniformly on $[\delta u, \delta^{-1} u]$,
+\begin{equation}\label{eq:olver-d2-full}
   \frac{\partial^2}{\partial \nu^2} \log P_\nu(u)
-    = \frac{\nu^2 - u^2}{R^4} + O(R^{-4}).
+    = \frac{\nu^2 - u^2}{R^4}
+      - \frac{u^2(40\nu^4 - 73\nu^2 u^2 + 7 u^4)}{4 R^{10}} + O(R^{-6}).
+\end{equation}
+To prove global uniqueness on $[\delta u, \delta^{-1} u]$, fix $\eta := \min(1/2, (1-\delta)/2)$.
+Outside $|\nu/u - 1| \le \eta$, we have $|\nu^2 - u^2|/R^4 \ge c_1(\delta) u^{-2}$,
+which strictly dominates the $O(u^{-4})$ correction for all sufficiently large
+$u$; thus every zero in $[\delta u, \delta^{-1} u]$ lies in
+$I_u := [(1-\eta)u, (1+\eta)u]$. On $I_u$, differentiating
+\eqref{eq:olver-d2-lead} gives
+\[
+  \frac{\partial}{\partial \nu}\!\left(\frac{\nu^2 - u^2}{R^4}\right)
+    = \frac{2\nu(3 u^2 - \nu^2)}{R^6} \ge c_2 u^{-3} > 0
 \]
-More precisely, setting $\nu^2 = u^2 + a$ and expanding through order $O(u^{-4})$
-yields the exact cancellation
+(since $\nu/u \le 3/2$ implies $3 u^2 - \nu^2 \ge \frac{3}{4} u^2$), which
+strictly dominates the $O(u^{-5})$ derivative of the remainder. Hence
+$\partial_\nu^2 \log P_\nu(u)$ is strictly increasing on $I_u$ and changes sign
+from negative to positive, proving existence and global uniqueness of
+$\nu_*(u)$ on $[\delta u, \delta^{-1} u]$. Finally, setting $\nu^2 = u^2 + a$
+with $a = O(1)$ in \eqref{eq:olver-d2-full} and noting that
+\eqref{eq:olver-d2-sub} evaluates at $\nu = u$ to
+$\frac{-u^2(40 - 73 + 7) u^4}{4 (2 u^2)^5} = \frac{13}{64 u^4}$ gives
 \[
   \left.\frac{\partial^2}{\partial \nu^2} \log P_\nu(u)\right|_{\nu^2 = u^2 + a}
-    = \frac{a + \frac{13}{16}}{4 u^4} + O(u^{-6}) \qquad (u \to \infty).
+    = \frac{a}{4 u^4} + \frac{13}{64 u^4} + O(u^{-6})
+    = \frac{a + \frac{13}{16}}{4 u^4} + O(u^{-6}),
 \]
-By the implicit function theorem, the inflection curve $\nu_*(u)$ satisfies
-$\nu_*(u)^2 = u^2 - \frac{13}{16} + O(u^{-2})$, giving \eqref{eq:inflection-log}.
+which yields $\nu_*(u)^2 = u^2 - \frac{13}{16} + O(u^{-2})$ and
+\eqref{eq:inflection-log}.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:ordinary-turan}]
@@ -1166,17 +1325,34 @@ Proposition~\ref{prop:quad-ibp}. For $u \ge 3$, $\Psi_0(u) < 0$ by
 Proposition~\ref{prop:large-u}. On $[1/500, 3]$, Stage 5 of
 \texttt{verify\_zero\_float.py} encloses
 $u_{\mathrm{conv}} \in [0.63910667857325957754614102596326460820 \pm 4.30 \times 10^{-39}]$
-and certifies $\Psi_0 > 0$ on $[1/500, u_{\mathrm{conv}}^{\mathrm{lo}} - 1/100]$
-(107 boxes), $u \Psi_0' < 0$ on $[u_{\mathrm{conv}}^{\mathrm{lo}} - 1/100, u_{\mathrm{conv}}^{\mathrm{hi}} + 1/100]$
+and certifies (via Lemma~\ref{lem:mvt-enclosure}) $\Psi_0 > 0$ on
+$[1/500, u_{\mathrm{conv}}^{\mathrm{lo}} - 1/100]$ (35 boxes),
+$u \Psi_0' < 0$ on $[u_{\mathrm{conv}}^{\mathrm{lo}} - 1/100, u_{\mathrm{conv}}^{\mathrm{hi}} + 1/100]$
 (1 box), and $\Psi_0 < 0$ on $[u_{\mathrm{conv}}^{\mathrm{hi}} + 1/100, 3]$
-(5569 boxes). Hence $\Psi_0(u) < 0$ for all $u > u_{\mathrm{conv}}$, proving
+(623 boxes). Hence $\Psi_0(u) < 0$ for all $u > u_{\mathrm{conv}}$, proving
 failure of convexity on $[0, \infty)$ for every $u > u_{\mathrm{conv}}$.
 
 \medskip\noindent
-\emph{Part (b).} Differentiating \eqref{eq:olver-P} twice in $\nu$ gives
-$\partial_\nu^2 P_\nu(u) = \frac{2\nu^2 - u^2}{2 R^5} + O(R^{-7})$, whose
-leading zero lies at $\nu^2 = u^2/2$. Substituting $\nu^2 = \frac{1}{2} u^2 + a$
-into \eqref{eq:olver-P} yields
+\emph{Part (b).} Differentiating \eqref{eq:olver-P} twice in $\nu$ (justified
+by Cauchy's integral formula on complex disks of radius $c_\delta R$ as in
+Theorem~\ref{thm:spectral-asymp}(c)) yields uniformly on
+$[\delta u, \delta^{-1} u]$,
+\[
+  \frac{\partial^2 P_\nu(u)}{\partial \nu^2}
+    = \frac{2\nu^2 - u^2}{2 R^5}
+      - \frac{15 u^2(8\nu^4 - 12\nu^2 u^2 + u^4)}{16 R^{11}} + O(R^{-7}).
+\]
+On the neighborhood $|\nu/u - 1/\sqrt{2}| \le \eta_1$, with
+$\eta_1 := \min(1/4, (1/\sqrt{2} - \delta)/2)$, the leading derivative
+$\partial_\nu\bigl(\frac{2\nu^2 - u^2}{2 R^5}\bigr) = \frac{3\nu(3u^2 - 2\nu^2)}{2 R^7}$
+is uniformly bounded below by $c_3 u^{-4} > 0$ (since $\nu/u < 1$ implies
+$3 u^2 - 2\nu^2 > u^2$), while outside this neighborhood the leading term
+dominates $O(u^{-5})$. This proves global uniqueness of $\nu_{\mathrm{conv}}(u)$
+in $[\delta u, \delta^{-1} u]$ for large $u$. Substituting
+$\nu^2 = \frac{1}{2} u^2 + a$ and noting that the subleading term evaluates at
+$\nu = u/\sqrt{2}$ to
+$\frac{-15 u^2(2 - 6 + 1) u^4}{16 (3/2)^{11/2} u^{11}} = \frac{10\sqrt{6}}{81 u^5}$
+yields
 \[
   \left.\frac{\partial^2 P_\nu(u)}{\partial \nu^2}\right|_{\nu^2 = u^2/2 + a}
     = \frac{4\sqrt{6}\,\bigl(a + \frac{5}{6}\bigr)}{27 u^5} + O(u^{-7})
@@ -1205,7 +1381,7 @@ Table~\ref{tab:verif}):
 \toprule
 Layer & Artifact & Scope Verified & Result \\
 \midrule
-Zero-float & \texttt{verify\_zero\_float.py} & Stages 0 to 6, AST $(0,0,0)$ & Pass (36.7s) \\
+Zero-float & \texttt{verify\_zero\_float.py} & Stages 0 to 6, AST $(0,0,0)$ & Pass (38.5s) \\
 50-digit check & \texttt{hp\_check.py} & Identities, thresholds, KL, asymptotics & \texttt{HP\_ALL\_PASS} \\
 Test suite & \texttt{test\_verification.py} & AST gate, 6 positive, 6 negative controls & \texttt{pytest -W error} \\
 Lean 4.36.0 & \texttt{BariczPonnusamy.lean} & 14 \texttt{Init}-only theorems + audit & $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$ \\

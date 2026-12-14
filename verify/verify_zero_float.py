@@ -364,6 +364,7 @@ def verify_small_u_quad_ibp(j01, j1_j01, c1, u0=arb(1) / arb(500)):
     stack = [(arb(0), arb(6))]
     boxes = 0
     min_margin = arb(100)
+    min_rel_margin = arb(100)
     while stack:
         a_l, b_l = stack.pop()
         l_box = a_l.union(b_l)
@@ -372,12 +373,20 @@ def verify_small_u_quad_ibp(j01, j1_j01, c1, u0=arb(1) / arb(500)):
             boxes += 1
             if m.lower() < min_margin:
                 min_margin = m.lower()
+            m0_h = _int_sk_exp(0, l_box, s0) - c_s0 * _int_tail_weight(0, l_box, s0, t1_min)
+            m1_h = _int_sk_exp(1, l_box, s0) - c_s0 * _int_tail_weight(1, l_box, s0, t1_min)
+            m2_h = _int_sk_exp(2, l_box, s0) - c_s0 * _int_tail_weight(2, l_box, s0, t1_min)
+            d_m = m0_h * m2_h - m1_h * m1_h
+            rel = (m / d_m).lower()
+            if rel < min_rel_margin:
+                min_rel_margin = rel
         else:
             assert (b_l - a_l) >= arb(1) / arb(10000), f"QUAD-IBP failed on [{a_l}, {b_l}]"
             mid = (a_l + b_l) / arb(2)
             stack.append((mid, b_l))
             stack.append((a_l, mid))
-    return boxes, min_margin
+    assert min_rel_margin > 0
+    return boxes, min_margin, min_rel_margin
 
 
 # ---------------------------------------------------------------------------
@@ -532,7 +541,9 @@ def _cert_1d_sign(u_a, u_b, func_idx, sign, k_terms=22, max_boxes=10000):
     """
     Certify sign * f(u) > 0 on [u_a, u_b], where
       func_idx = 0 -> Phi_0, 1 -> u*Phi_0', 2 -> Psi_0, 3 -> u*Psi_0'.
-    Uses log-midpoint subdivision.
+    Uses centered mean-value enclosure in log(u) when func_idx in {0, 2}
+    (since u*f'(u) is available directly from the same jet), plus log-midpoint
+    subdivision.
     """
     stack = [(u_a, u_b)]
     boxes = 0
@@ -545,6 +556,15 @@ def _cert_1d_sign(u_a, u_b, func_idx, sign, k_terms=22, max_boxes=10000):
             v = vals[func_idx] * arb(sign)
             if v > 0:
                 continue
+            if func_idx in (0, 2):
+                u_m = (a_u * b_u).sqrt().mid()
+                vals_m = _eval_phi0_psi0(u_m, k_terms=k_terms)
+                if vals_m is not None:
+                    r_lu = abs(b_u.log() - u_m.log()).max(abs(u_m.log() - a_u.log()))
+                    deriv_box = vals[func_idx + 1]
+                    v_cent = (vals_m[func_idx] + arb(0, (abs(deriv_box) * r_lu).upper())) * arb(sign)
+                    if v_cent > 0:
+                        continue
         m_u = (a_u * b_u).sqrt()
         stack.append((m_u, b_u))
         stack.append((a_u, m_u))
@@ -765,8 +785,11 @@ def run_all():
 
     print("\n=== Stage 4: Continuous 1D QUAD-IBP on u in (0, 1/500], L in [0, 6] ===")
     t4 = time.time()
-    q_boxes, q_min = verify_small_u_quad_ibp(j01, j1_j01, c1)
-    print(f"  boxes = {q_boxes}, min_margin = {q_min.str(8)} ({time.time()-t4:.2f}s) [PASS]")
+    q_boxes, q_min, q_rel = verify_small_u_quad_ibp(j01, j1_j01, c1)
+    print(
+        f"  boxes = {q_boxes}, min_margin = {q_min.str(8)}, "
+        f"min_rel_margin = {q_rel.str(6)} ({time.time()-t4:.2f}s) [PASS]"
+    )
 
     print("\n=== Stage 5: 1D FLINT/Arb Certification of Phi_0 & Psi_0 on [1/500, 3] ===")
     t5 = time.time()
