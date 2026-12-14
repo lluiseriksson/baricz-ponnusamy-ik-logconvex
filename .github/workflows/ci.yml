@@ -1,0 +1,77 @@
+name: Verify All Layers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Run zero-float FLINT/Arb certificate
+        run: python verify/verify_zero_float.py
+      - name: Run 50-digit mpmath cross-check
+        run: |
+          python verify/hp_check.py > hp.log
+          cat hp.log
+          python -c "assert 'HP_ALL_PASS' in open('hp.log', encoding='utf-8').read()"
+      - name: Run pytest with warnings as errors
+        run: pytest -W error -v
+      - name: Static prose and author gate on paper/main.tex
+        run: |
+          python - << 'PY'
+          from pathlib import Path
+          tex = Path("paper/main.tex").read_text(encoding="utf-8")
+          for bad, name in [("--", "double-hyphen"), ("\u2014", "em-dash"), ("\u2013", "en-dash"), ("\u00ed", "accented-i"), ("\\'i", "latex-accented-i")]:
+              assert bad not in tex, f"Forbidden token in paper/main.tex: {name}"
+          assert "Lluis Eriksson" in tex
+          print("PROSE_AND_AUTHOR_GATE_PASS")
+          PY
+
+  lean-formalization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build Lean 4.36.0 Init-only formalization and audit axioms
+        working-directory: lean
+        run: |
+          lake build
+          lake env lean AuditAxioms.lean > axioms.log
+          cat axioms.log
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+
+          for p in Path(".").glob("*.lean"):
+              txt = p.read_text(encoding="utf-8")
+              # Strip comments before checking forbidden tactics
+              no_block = re.sub(r"/-.*?-/", "", txt, flags=re.S)
+              no_line = re.sub(r"--.*", "", no_block)
+              for tok in ("sorry", "admit", "native_decide"):
+                  assert not re.search(rf"\b{tok}\b", no_line), f"Forbidden {tok} in {p}"
+
+          allowed = {"propext", "Quot.sound"}
+          log = Path("axioms.log").read_text(encoding="utf-8")
+          lines = [ln.strip() for ln in log.splitlines() if ln.strip()]
+          assert len(lines) == 14, f"Expected 14 audited theorems, got {len(lines)}"
+          for ln in lines:
+              if "does not depend on any axioms" in ln:
+                  continue
+              m = re.search(r"depends on axioms: \[(.*?)\]", ln)
+              assert m, f"Unexpected axiom line: {ln}"
+              axs = {a.strip() for a in m.group(1).split(",") if a.strip()}
+              assert axs.issubset(allowed), f"Disallowed axioms {axs} in: {ln}"
+          print("LEAN_AXIOM_AUDIT_PASS")
+          PY

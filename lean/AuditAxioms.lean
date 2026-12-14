@@ -1,0 +1,16 @@
+import BariczPonnusamy
+
+#print axioms BariczPonnusamy.midpoint_refutation_criterion
+#print axioms BariczPonnusamy.unweighted_recurrence_identity
+#print axioms BariczPonnusamy.sharp_weighted_recurrence_identity
+#print axioms BariczPonnusamy.hartman_weighted_consequence
+#print axioms BariczPonnusamy.taylor_e2_gt_7_cleared
+#print axioms BariczPonnusamy.lemma_A4_Q_pos
+#print axioms BariczPonnusamy.lemma_A4_poly_identity
+#print axioms BariczPonnusamy.lemma_A4_nonneg
+#print axioms BariczPonnusamy.N_large_u_expanded
+#print axioms BariczPonnusamy.N_large_u_shifted
+#print axioms BariczPonnusamy.N_large_u_neg
+#print axioms BariczPonnusamy.spectral_variance_identity
+#print axioms BariczPonnusamy.quad_ibp_boundary_cancellation
+#print axioms BariczPonnusamy.cauchy_derivative_tail_ratio
