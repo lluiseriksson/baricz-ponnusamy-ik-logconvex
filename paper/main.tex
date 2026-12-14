@@ -36,8 +36,8 @@ Theorem 2 that the unweighted second difference
 $P_{\nu-1}(u) + P_{\nu+1}(u) - 2 P_\nu(u)$ is non-negative for all
 $\nu \ge 1/2$ and $u > 0$, and conjectured that $\nu \mapsto P_\nu(u)$ is
 log-convex on $(-1, \infty)$ for every fixed $u > 0$. We completely resolve both
-statements and establish the global log-convexity phase structure of $P_\nu(u)$
-in $(\nu, u)$.
+statements and establish the exact log-convexity threshold on $[0, \infty)$
+together with large-$u$ inflection asymptotics for $P_\nu(u)$.
 
 First, we refute Baricz-Ponnusamy Theorem 2 for every fixed $\nu \ge 1/2$ and
 all sufficiently large $u > 0$, giving the closed-form counterexample
@@ -179,9 +179,10 @@ Consequently:
   Integer-order counterexamples also occur:
   \begin{align*}
     P_0(2) + P_2(2) - 2 P_1(2) &= -0.0104934653\ldots < 0, \\
-    P_1(5) + P_3(5) - 2 P_2(5) &= -0.0017808789\ldots < 0,
+    P_1(5) + P_3(5) - 2 P_2(5) &= -0.0017808789\ldots < 0;
   \end{align*}
-  refuting the claimed convexity of $\{P_n(u)\}_{n \ge 1}$.
+  the second example involves only positive integer orders and directly refutes
+  the claimed convexity of $\{P_n(u)\}_{n \ge 1}$.
 
   \item \emph{Sharp weighted repair:} For every fixed $\nu \ge 1/2$ and real
   constant $c \in \mathbb{R}$, the weighted inequality
@@ -512,10 +513,10 @@ $z \ge j_{0,1}$, $|J_1(z)| \le \frac{C_1}{\sqrt{z}}$, where
 \begin{aligned}
   C_1 &:= \sqrt{j_{0,1}\bigl(J_1(j_{0,1})^2 + Y_1(j_{0,1})^2\bigr)}
         = 0.82068380638198839692\ldots, \\
-  M_0 &:= \sqrt{\frac{2}{\pi j_{0,1}}} = 0.51451527428653885871\ldots.
+  B_0 &:= \sqrt{\frac{2}{\pi j_{0,1}}} = 0.51451527428653885871\ldots.
 \end{aligned}
 \end{equation}
-In particular, $|J_0(z)| \le M_0$ for all $z \ge j_{0,1}$.
+In particular, $|J_0(z)| \le B_0$ for all $z \ge j_{0,1}$.
 \end{lemma}
 
 \begin{proof}
@@ -544,7 +545,7 @@ $z > 0$.
 For all $u > 0$ and $\nu \ge 0$, Watson's integral representation
 \cite[\S 13.72]{Watson1944} gives
 \begin{equation}\label{eq:dixon-ferrar}
-  P_\nu(u) = \frac{1}{2} \int_0^\infty e^{-2\nu t} J_0(2u\sinh t)\,dt.
+  P_\nu(u) = \int_0^\infty e^{-2\nu t} J_0(2u\sinh t)\,dt.
 \end{equation}
 Since $|J_0(2u\sinh t)| \le \sqrt{\frac{2}{\pi \cdot 2u\sinh t}} = O_u(e^{-t/2})$
 as $t \to \infty$ by Lemma~\ref{lem:nicholson}, the integrals
@@ -553,7 +554,7 @@ as $t \to \infty$ by Lemma~\ref{lem:nicholson}, the integrals
   \qquad k \in \{0, 1, 2\},
 \end{equation}
 converge absolutely for all $u > 0$ and $\nu > -1/4$. Differentiating
-\eqref{eq:dixon-ferrar} under the integral sign gives $I_0 = 2 P_\nu(u) > 0$ and
+\eqref{eq:dixon-ferrar} under the integral sign gives $I_0 = P_\nu(u) > 0$ and
 \begin{equation}\label{eq:d2log-Ik}
   \frac{\partial^2}{\partial \nu^2} \log P_\nu(u)
     = 4 \frac{I_0(\nu, u) I_2(\nu, u) - I_1(\nu, u)^2}{I_0(\nu, u)^2}.
@@ -602,10 +603,10 @@ increasing in $L$, and therefore $(2\nu)^4 (M_0 M_2 - M_1^2) \ge c_0^2(1 - (L_0^
 Next, on $[0, t_1]$, $0 \le J_0(2u\sinh t) \le 1$, so
 $(2\nu)^{k+1} M_k \le \int_0^\infty x^k e^{-x}\,dx = k!$, giving
 $(2\nu) M_0 \le 1$, $(2\nu)^2 M_1 \le 1$, and $(2\nu)^3 M_2 \le 2$.
-On $[t_1, \infty)$, $|J_0(2u\sinh t)| \le M_0$ by Lemma~\ref{lem:nicholson}, so
+On $[t_1, \infty)$, $|J_0(2u\sinh t)| \le B_0$ by Lemma~\ref{lem:nicholson}, so
 \[
-  (2\nu)^{k+1} |R_k| \le M_0 \int_K^\infty x^k e^{-x}\,dx
-    = M_0 e^{-K} p_k(K),
+  (2\nu)^{k+1} |R_k| \le B_0 \int_K^\infty x^k e^{-x}\,dx
+    = B_0 e^{-K} p_k(K),
 \]
 where $p_0(K) = 1$, $p_1(K) = K + 1$, and $p_2(K) = K^2 + 2K + 2$. Expanding
 $I_0 I_2 - I_1^2 = (M_0 M_2 - M_1^2) + M_0 R_2 + M_2 R_0 - 2 M_1 R_1 + R_0 R_2 - R_1^2$
@@ -613,13 +614,13 @@ yields
 \begin{align*}
   (2\nu)^4 (I_0 I_2 - I_1^2)
     &\ge c_0^2\bigl(1 - (L_0^2 + 2) e^{-L_0} + e^{-2L_0}\bigr) \\
-    &\quad - M_0 e^{-K}\bigl(p_2(K) + 2 p_0(K) + 2 p_1(K)\bigr)
-           - M_0^2 e^{-2K}\bigl(p_0(K) p_2(K) + p_1(K)^2\bigr) \\
+    &\quad - B_0 e^{-K}\bigl(p_2(K) + 2 p_0(K) + 2 p_1(K)\bigr)
+           - B_0^2 e^{-2K}\bigl(p_0(K) p_2(K) + p_1(K)^2\bigr) \\
     &= c_0^2\bigl(1 - (L_0^2 + 2) e^{-L_0} + e^{-2L_0}\bigr) \\
-    &\quad - M_0 e^{-K}(K^2 + 4K + 6) - M_0^2 e^{-2K}(2K^2 + 4K + 3).
+    &\quad - B_0 e^{-K}(K^2 + 4K + 6) - B_0^2 e^{-2K}(2K^2 + 4K + 3).
 \end{align*}
 The subtracted error terms are strictly decreasing in $K > 0$ (with derivatives
-$-M_0 e^{-K}(K^2 + 2K + 2) < 0$ and $-2 M_0^2 e^{-2K}(2K^2 + 2K + 1) < 0$),
+$-B_0 e^{-K}(K^2 + 2K + 2) < 0$ and $-2 B_0^2 e^{-2K}(2K^2 + 2K + 1) < 0$),
 while the leading term is strictly increasing in $K$. At $K = 6$, Stage 2 of
 \texttt{verify\_zero\_float.py} certifies
 \[
@@ -680,11 +681,11 @@ The following inequalities hold point-wise:
 
 \begin{proof}
 (A1) For $s \ge 4$, $1 - s/4 \le 0$; for $s \in [0, 4)$, squaring gives
-$1 - (1 + s/2)(1 - s/4)^2 = \frac{s^2(12 - s)}{32} \ge 0$.
+$1 - (1 + s/2)(1 - s/4)^2 = \frac{s^2(6 - s)}{32} \ge 0$.
 
 (A2) Setting $t = s/2 \in [0, 1/2]$, squaring gives
-$(1 - t)(1 + t/2 + 2 t^2)^2 - 1 = \frac{t^2}{4}(15 - 16 t - 16 t^2) \ge 0$
-since $16 t + 16 t^2 \le 8 + 4 = 12 < 15$.
+$(1 - t)(1 + t/2 + 2 t^2)^2 - 1 = t^2(\frac{13}{4} - \frac{9}{4} t + 2 t^2 - 4 t^3) \ge 0$
+since $\frac{9}{4} t + 4 t^3 \le \frac{9}{8} + \frac{1}{2} = \frac{13}{8} < \frac{13}{4}$.
 
 (A3) Set $s = 2\sin^2 x$ with $x = \frac{1}{2}\arccos(1 - s) \in [0, \pi/2)$.
 Then $\arccos(1 - s)^2 / \sqrt{1 - s/2} = 4 x^2 / \cos x$, while
@@ -915,12 +916,11 @@ Thus
 \]
 In Stage 4 of \texttt{verify\_zero\_float.py}, adaptive interval subdivision in
 FLINT/Arb certifies this lower bound to be strictly positive across the entire
-continuum $L \in [0, 6]$ in 151 intervals, with global minimum absolute margin
-exceeding $1.11989 \times 10^{-4} > 0$. Because the main term
-$\widehat{m}_0 \widehat{m}_2 - \widehat{m}_1^2$ itself scales as
-$O(L^{-4}) \approx 6.5 \times 10^{-4}$ near $L = 6$, the pointwise safety
-margin exceeds $15\%$ of the main term at $L = 0$ ($0.01282$ versus $0.0803$)
-and exceeds $95\%$ at $L = 6$ ($0.000627$ versus $0.000658$).
+continuum $L \in [0, 6]$ in 151 intervals, with every certified subinterval
+having lower endpoint strictly above $1.11989 \times 10^{-4} > 0$ (pointwise
+values range from $0.01282$ at $L = 0$ to $0.000627$ at $L = 6$, while the
+lower bound on an adaptive subinterval naturally sits below the pointwise
+minimum near its stopping threshold).
 \end{proof}
 
 \section{Rigorous Zero-Float FLINT/Arb Certification on the Compact Domain}\label{sec:flint}
